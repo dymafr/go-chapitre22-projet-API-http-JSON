@@ -1,20 +1,19 @@
 package main
 
 import (
-	"encoding/json"
 	"net/http"
 )
 
-func CreateRouter() http.Handler {
+func CreateRouter(todoHandlers *TodoHandlers) http.Handler {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("POST /todos", CreateTodo)
+	mux.HandleFunc("POST /todos", todoHandlers.CreateTodo)
 	mux.HandleFunc("GET /todos", func(w http.ResponseWriter, r *http.Request) {})
 	mux.HandleFunc("GET /todos/{id}", func(w http.ResponseWriter, r *http.Request) {})
 	mux.HandleFunc("DELETE /todos/{id}", func(w http.ResponseWriter, r *http.Request) {})
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(globalMetrics)
+		WriteJson(w, 200, ApiResponse{Status: "ok", Data: globalMetrics})
 	})
 
 	return applyMiddlewares(mux, logMiddleware, recoverMiddleware, metricsMiddleware)

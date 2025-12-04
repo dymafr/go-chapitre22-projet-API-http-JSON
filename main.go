@@ -17,9 +17,12 @@ func main() {
 	ctx, close := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer close()
 
+	todoStore := NewTodoStore()
+	todoHandlers := NewTodoHandlers(todoStore)
+
 	server := &http.Server{
 		Addr:         ":8080",
-		Handler:      CreateRouter(),
+		Handler:      CreateRouter(todoHandlers),
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  15 * time.Second,
