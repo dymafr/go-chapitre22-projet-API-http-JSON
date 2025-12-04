@@ -41,3 +41,52 @@ func (s *TodoStore) Create(ctx context.Context, todoInput TodoInput) (*Todo, err
 
 	return todo, nil
 }
+
+func (s *TodoStore) Delete(ctx context.Context, todoId int) bool {
+	if ctx.Err() != nil {
+		return false
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if _, ok := s.data[todoId]; ok == false {
+		return false
+	}
+
+	delete(s.data, todoId)
+	return true
+}
+
+func (s *TodoStore) Get(ctx context.Context, todoId int) (*Todo, bool) {
+	if ctx.Err() != nil {
+		return nil, false
+	}
+
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	todo, ok := s.data[todoId]
+	if ok == false {
+		return nil, false
+	} else {
+		return todo, true
+	}
+}
+
+func (s *TodoStore) List(ctx context.Context) []*Todo {
+	if ctx.Err() != nil {
+		return nil
+	}
+
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	todos := make([]*Todo, 0, len(s.data))
+	for _, todo := range s.data {
+		todos = append(todos, todo)
+	}
+
+	return todos
+
+}
